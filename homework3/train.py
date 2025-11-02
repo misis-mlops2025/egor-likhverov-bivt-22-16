@@ -1,6 +1,6 @@
-from typing import Any, Dict, Tuple
-from pathlib import Path
 import json
+from pathlib import Path
+from typing import Any, Dict, Tuple
 
 import numpy as np
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
@@ -49,7 +49,7 @@ def evaluate_model(
     # Save metrics
     metrics_path = Path(metrics_dir)
     metrics_path.mkdir(parents=True, exist_ok=True)
-    
+
     with open(metrics_path / "metrics.json", "w") as f:
         json.dump(metrics, f, indent=2)
 
