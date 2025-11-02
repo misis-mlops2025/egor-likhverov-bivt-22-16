@@ -2,7 +2,7 @@
 # GLOBALS                                                                       #
 #################################################################################
 
-PROJECT_NAME = homework3
+PROJECT_NAME = homework4
 PYTHON_VERSION = 3.10
 PYTHON_INTERPRETER = python
 
@@ -29,15 +29,15 @@ clean:
 ## Lint using flake8, black, and isort (use `make format` to do formatting)
 .PHONY: lint
 lint:
-	flake8 homework3
-	isort --check --diff homework3
-	black --check homework3
+	flake8 homework4
+	isort --check --diff homework4
+	black --check homework4
 
 ## Format source code with black
 .PHONY: format
 format:
-	isort homework3
-	black homework3
+	isort homework4
+	black homework4
 
 
 

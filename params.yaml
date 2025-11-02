@@ -32,3 +32,12 @@ dvc:
   metrics_dir: metrics
   plots_dir: plots
   storage_dir: data/storage
+
+airflow:
+  dags_folder: homework4/dags
+  inference_input_path: ./opt/data/new_data.csv
+  inference_output_dir: inference_results
+  training_schedule: "@daily"
+  inference_poke_interval: 30
+  inference_timeout: 86400
+  max_active_inference_runs: 1

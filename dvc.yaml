@@ -1,10 +1,10 @@
 stages:
   prepare:
-    cmd: python -m homework3.pipeline prepare
+    cmd: python -m homework4.pipeline prepare
     deps:
-      - homework3/pipeline.py
-      - homework3/config.py
-      - homework3/data_generation.py
+      - homework4/pipeline.py
+      - homework4/config.py
+      - homework4/data_generation.py
     params:
       - data.n_samples
       - data.n_features
@@ -22,12 +22,12 @@ stages:
       - data/processed/test_labels.csv
 
   train:
-    cmd: python -m homework3.pipeline train
+    cmd: python -m homework4.pipeline train
     deps:
-      - homework3/pipeline.py
-      - homework3/config.py
-      - homework3/model_factory.py
-      - homework3/train.py
+      - homework4/pipeline.py
+      - homework4/config.py
+      - homework4/model_factory.py
+      - homework4/train.py
       - data/processed/train_features.csv
       - data/processed/train_labels.csv
     params:
@@ -48,10 +48,10 @@ stages:
           persist: true
 
   evaluate:
-    cmd: python -m homework3.pipeline evaluate
+    cmd: python -m homework4.pipeline evaluate
     deps:
-      - homework3/pipeline.py
-      - homework3/train.py
+      - homework4/pipeline.py
+      - homework4/train.py
       - models
       - data/processed/test_features.csv
       - data/processed/test_labels.csv
