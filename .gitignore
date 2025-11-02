@@ -1,5 +1,19 @@
-# Data
-/data/
+# Data - but track DVC files
+/data/*
+!data/.gitkeep
+!data/storage/
+!data/raw.dvc
+!data/processed.dvc
+!data/external.dvc
+!models.dvc
+!metrics.dvc
+!plots.dvc
+
+# DVC cache and internal files
+.dvc/cache
+.dvc/tmp
+.dvc/repro
+.dvc/lock
 
 # Mac OS-specific storage files
 .DS_Store
@@ -191,3 +205,4 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+/models
