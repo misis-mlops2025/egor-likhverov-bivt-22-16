@@ -1,0 +1,126 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m homework3.pipeline prepare
+    deps:
+    - path: homework3/config.py
+      hash: md5
+      md5: 6939f698facbc4602c48554f775eac39
+      size: 5934
+    - path: homework3/data_generation.py
+      hash: md5
+      md5: c495c522224adcc52f3ae5c46067416e
+      size: 2725
+    - path: homework3/pipeline.py
+      hash: md5
+      md5: 532fd6092e5cf3b95b5c0deb38df9f85
+      size: 5319
+    params:
+      params.yaml:
+        data.n_classes: 2
+        data.n_features: 20
+        data.n_informative: 15
+        data.n_redundant: 5
+        data.n_samples: 1000
+        data.random_state: 42
+        data.test_size: 0.2
+    outs:
+    - path: data/processed/test_features.csv
+      hash: md5
+      md5: a13a29acef11957c88c086b420ba32b4
+      size: 76985
+    - path: data/processed/test_labels.csv
+      hash: md5
+      md5: 8291550fc49e51af30c65c2610ac1188
+      size: 407
+    - path: data/processed/train_features.csv
+      hash: md5
+      md5: eb393d0e65d6778133ac347b6e803175
+      size: 307057
+    - path: data/processed/train_labels.csv
+      hash: md5
+      md5: ee196982d03ca0cf0e2b78fae5e8c629
+      size: 1607
+    - path: data/raw/features.csv
+      hash: md5
+      md5: b091e14ead029376a0475ec0e1d982b4
+      size: 383832
+    - path: data/raw/labels.csv
+      hash: md5
+      md5: 0fb5abfdcf52d717a4772bf59af0e5c9
+      size: 2007
+  train:
+    cmd: python -m homework3.pipeline train
+    deps:
+    - path: data/processed/train_features.csv
+      hash: md5
+      md5: eb393d0e65d6778133ac347b6e803175
+      size: 307057
+    - path: data/processed/train_labels.csv
+      hash: md5
+      md5: ee196982d03ca0cf0e2b78fae5e8c629
+      size: 1607
+    - path: homework3/config.py
+      hash: md5
+      md5: 6939f698facbc4602c48554f775eac39
+      size: 5934
+    - path: homework3/model_factory.py
+      hash: md5
+      md5: da57c04207aa668a2801914a13c70ec6
+      size: 1501
+    - path: homework3/pipeline.py
+      hash: md5
+      md5: 532fd6092e5cf3b95b5c0deb38df9f85
+      size: 5319
+    - path: homework3/train.py
+      hash: md5
+      md5: 937d772b8ad724dff1d5088e716f0b24
+      size: 1570
+    params:
+      params.yaml:
+        model.decision_tree.max_depth: 5
+        model.decision_tree.min_samples_split: 2
+        model.decision_tree.random_state: 42
+        model.logistic_regression.max_iter: 1000
+        model.logistic_regression.random_state: 42
+        model.logistic_regression.solver: lbfgs
+        model.model_type: logistic_regression
+        model.random_forest.max_depth: 10
+        model.random_forest.min_samples_split: 2
+        model.random_forest.n_estimators: 100
+        model.random_forest.random_state: 42
+    outs:
+    - path: models
+      hash: md5
+      md5: 4d4e5325bd31cc5ac893738b606481d3.dir
+      size: 1023
+      nfiles: 2
+  evaluate:
+    cmd: python -m homework3.pipeline evaluate
+    deps:
+    - path: data/processed/test_features.csv
+      hash: md5
+      md5: a13a29acef11957c88c086b420ba32b4
+      size: 76985
+    - path: data/processed/test_labels.csv
+      hash: md5
+      md5: 8291550fc49e51af30c65c2610ac1188
+      size: 407
+    - path: homework3/pipeline.py
+      hash: md5
+      md5: 532fd6092e5cf3b95b5c0deb38df9f85
+      size: 5319
+    - path: homework3/train.py
+      hash: md5
+      md5: 937d772b8ad724dff1d5088e716f0b24
+      size: 1570
+    - path: models
+      hash: md5
+      md5: 4d4e5325bd31cc5ac893738b606481d3.dir
+      size: 1023
+      nfiles: 2
+    outs:
+    - path: metrics/metrics.json
+      hash: md5
+      md5: 8fb118fe11e7f2261336bc4d9f6952ae
+      size: 110

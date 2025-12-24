@@ -1,0 +1,60 @@
+stages:
+  prepare:
+    cmd: python -m homework3.pipeline prepare
+    deps:
+      - homework3/pipeline.py
+      - homework3/config.py
+      - homework3/data_generation.py
+    params:
+      - data.n_samples
+      - data.n_features
+      - data.n_informative
+      - data.n_redundant
+      - data.n_classes
+      - data.random_state
+      - data.test_size
+    outs:
+      - data/raw/features.csv
+      - data/raw/labels.csv
+      - data/processed/train_features.csv
+      - data/processed/train_labels.csv
+      - data/processed/test_features.csv
+      - data/processed/test_labels.csv
+
+  train:
+    cmd: python -m homework3.pipeline train
+    deps:
+      - homework3/pipeline.py
+      - homework3/config.py
+      - homework3/model_factory.py
+      - homework3/train.py
+      - data/processed/train_features.csv
+      - data/processed/train_labels.csv
+    params:
+      - model.model_type
+      - model.logistic_regression.max_iter
+      - model.logistic_regression.random_state
+      - model.logistic_regression.solver
+      - model.random_forest.n_estimators
+      - model.random_forest.max_depth
+      - model.random_forest.random_state
+      - model.random_forest.min_samples_split
+      - model.decision_tree.max_depth
+      - model.decision_tree.random_state
+      - model.decision_tree.min_samples_split
+    outs:
+      - models:
+          cache: true
+          persist: true
+
+  evaluate:
+    cmd: python -m homework3.pipeline evaluate
+    deps:
+      - homework3/pipeline.py
+      - homework3/train.py
+      - models
+      - data/processed/test_features.csv
+      - data/processed/test_labels.csv
+    metrics:
+      - metrics/metrics.json:
+          cache: false
