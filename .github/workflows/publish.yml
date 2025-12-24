@@ -1,0 +1,172 @@
+name: Publish Python Package
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+    types: [closed]
+  release:
+    types: [published]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v3
+
+    - name: Install dependencies
+      run: |
+        uv sync --dev
+
+    - name: Run tests
+      run: |
+        uv run pytest tests/ -v
+
+    - name: Build package
+      run: |
+        uv build
+
+    - name: Check package
+      run: |
+        uv run twine check dist/*
+
+  publish-to-pypi:
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') || github.event_name == 'release'
+    environment: release
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v3
+
+    - name: Install build dependencies
+      run: |
+        uv sync --dev
+        uv add --dev build twine
+
+    - name: Bump version and create tag
+      if: github.event_name == 'push'
+      run: |
+        # Get current version
+        CURRENT_VERSION=$(uv run python -c "import toml; config = toml.load('pyproject.toml'); print(config['project']['version'])")
+        echo "Current version: $CURRENT_VERSION"
+        
+        # Bump patch version
+        NEW_VERSION=$(echo $CURRENT_VERSION | awk -F. '{print $1"."$2"."$3+1}')
+        echo "New version: $NEW_VERSION"
+        
+        # Update version in pyproject.toml
+        sed -i "s/version = \"$CURRENT_VERSION\"/version = \"$NEW_VERSION\"/" pyproject.toml
+        
+        # Commit version bump
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git add pyproject.toml
+        git commit -m "Bump version to $NEW_VERSION"
+        git push
+        
+        # Create and push tag
+        git tag -a "v$NEW_VERSION" -m "Release version $NEW_VERSION"
+        git push origin "v$NEW_VERSION"
+        
+        echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_ENV
+
+    - name: Get version from tag
+      if: github.event_name == 'release'
+      run: |
+        VERSION=${GITHUB_REF#refs/tags/v}
+        echo "NEW_VERSION=$VERSION" >> $GITHUB_ENV
+
+    - name: Build package
+      run: |
+        uv build
+
+    - name: Publish to Test PyPI
+      if: github.event_name == 'push'
+      run: |
+        uv run twine upload --repository testpypi dist/* \
+          --username __token__ \
+          --password ${{ secrets.TEST_PYPI_API_TOKEN }}
+
+    - name: Publish to PyPI
+      if: github.event_name == 'release'
+      run: |
+        uv run twine upload dist/* \
+          --username __token__ \
+          --password ${{ secrets.PYPI_API_TOKEN }}
+
+    - name: Create GitHub Release
+      if: github.event_name == 'push'
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: v${{ env.NEW_VERSION }}
+        release_name: Release v${{ env.NEW_VERSION }}
+        draft: false
+        prerelease: false
+        body: |
+          ## Changes in v${{ env.NEW_VERSION }}
+          
+          ### 🚀 Features
+          - Automated CI/CD pipeline setup
+          - Library publishing automation
+          - Docker containerization support
+          
+          ### 🐛 Bug Fixes
+          - Improved test coverage
+          - Enhanced linting configuration
+          
+          ### 🔧 Maintenance
+          - Updated dependencies
+          - Improved documentation
+
+  notify-slack:
+    runs-on: ubuntu-latest
+    needs: publish-to-pypi
+    if: always() && github.event_name == 'release'
+    steps:
+    - name: Notify Slack on success
+      if: needs.publish-to-pypi.result == 'success'
+      uses: 8398a7/action-slack@v3
+      with:
+        status: success
+        channel: '#releases'
+        text: '🎉 New version ${{ env.NEW_VERSION }} published to PyPI!'
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+    - name: Notify Slack on failure
+      if: needs.publish-to-pypi.result == 'failure'
+      uses: 8398a7/action-slack@v3
+      with:
+        status: failure
+        channel: '#releases'
+        text: '❌ Failed to publish version ${{ env.NEW_VERSION }} to PyPI'
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
