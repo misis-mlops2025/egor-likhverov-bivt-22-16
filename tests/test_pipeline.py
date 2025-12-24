@@ -8,8 +8,8 @@ This module includes:
 """
 
 import numpy as np
-import pytest
 from pydantic import ValidationError
+import pytest
 
 from homework2.config import (
     DataConfig,
@@ -36,7 +36,7 @@ class TestDataConfigValidation:
             n_informative=8,
             n_redundant=2,
             n_classes=2,
-            test_size=0.25
+            test_size=0.25,
         )
         assert config.n_samples == 500
         assert config.n_features == 10
@@ -69,12 +69,7 @@ class TestDataConfigValidation:
     def test_boundary_values(self):
         """Test boundary values for configuration."""
         # Minimum valid values
-        config = DataConfig(
-            n_samples=100,
-            n_features=2,
-            n_informative=2,
-            test_size=0.1
-        )
+        config = DataConfig(n_samples=100, n_features=2, n_informative=2, test_size=0.1)
         assert config.n_samples == 100
 
         # Maximum test_size
@@ -133,12 +128,7 @@ class TestDataGeneratorEdgeCases:
 
     def test_all_features_informative(self):
         """Test when all features are informative."""
-        config = DataConfig(
-            n_samples=200,
-            n_features=10,
-            n_informative=10,
-            n_redundant=0
-        )
+        config = DataConfig(n_samples=200, n_features=10, n_informative=10, n_redundant=0)
         X, y = generate_dataset(config)
 
         assert X.shape == (200, 10)
@@ -247,7 +237,7 @@ class TestModelFactoryErrorHandling:
         model_types = [
             (ModelType.LOGISTIC_REGRESSION, LogisticRegression),
             (ModelType.RANDOM_FOREST, RandomForestClassifier),
-            (ModelType.DECISION_TREE, DecisionTreeClassifier)
+            (ModelType.DECISION_TREE, DecisionTreeClassifier),
         ]
 
         for model_type, expected_class in model_types:
@@ -300,8 +290,8 @@ class TestTrainerFunctionality:
         trained_model = train_model(model, X_train, y_train)
 
         # Check that model has been fitted
-        assert hasattr(trained_model, 'classes_')
-        assert hasattr(trained_model, 'coef_')
+        assert hasattr(trained_model, "classes_")
+        assert hasattr(trained_model, "coef_")
 
     def test_evaluate_model_returns_predictions_and_metrics(self, simple_dataset):
         """Test that evaluate returns predictions and metrics."""
@@ -317,10 +307,10 @@ class TestTrainerFunctionality:
         assert all(pred in [0, 1] for pred in predictions)
 
         # Check metrics
-        assert 'accuracy' in metrics
-        assert 'precision' in metrics
-        assert 'recall' in metrics
-        assert 'f1_score' in metrics
+        assert "accuracy" in metrics
+        assert "precision" in metrics
+        assert "recall" in metrics
+        assert "f1_score" in metrics
 
     def test_metrics_in_valid_range(self, simple_dataset):
         """Test that all metrics are in valid range [0, 1]."""
@@ -350,7 +340,7 @@ class TestTrainerFunctionality:
         _, metrics = evaluate_model(model, X_test, y_test)
 
         # With perfectly separable data, metrics should be 1.0
-        assert metrics['accuracy'] == 1.0
+        assert metrics["accuracy"] == 1.0
 
     def test_evaluation_with_multiclass(self):
         """Test evaluation with multiclass classification."""
@@ -368,7 +358,7 @@ class TestTrainerFunctionality:
 
         assert len(predictions) == 50
         assert all(pred in [0, 1, 2] for pred in predictions)
-        assert 'accuracy' in metrics
+        assert "accuracy" in metrics
 
     def test_train_with_single_class_raises_no_error(self):
         """Test that training with data that might have issues still works."""
@@ -468,7 +458,6 @@ class TestModelPersistence:
 
     def test_model_file_format(self, tmp_path):
         """Test that model is saved in correct format."""
-        from pathlib import Path
         import joblib
 
         config = DataConfig(n_samples=100)
@@ -563,10 +552,10 @@ class TestMetricsCalculation:
         _, metrics = evaluate_model(model, X_test, y_test)
 
         # Metrics should still be calculated (using weighted average)
-        assert 'precision' in metrics
-        assert 'recall' in metrics
-        assert not np.isnan(metrics['precision'])
-        assert not np.isnan(metrics['recall'])
+        assert "precision" in metrics
+        assert "recall" in metrics
+        assert not np.isnan(metrics["precision"])
+        assert not np.isnan(metrics["recall"])
 
     def test_all_metrics_types_are_float(self):
         """Test that all metrics are returned as floats."""
@@ -582,8 +571,9 @@ class TestMetricsCalculation:
         _, metrics = evaluate_model(model, X_test, y_test)
 
         for metric_name, value in metrics.items():
-            assert isinstance(value, (float, np.floating)), \
-                f"{metric_name} is not float: {type(value)}"
+            assert isinstance(
+                value, (float, np.floating)
+            ), f"{metric_name} is not float: {type(value)}"
 
 
 class TestConfigurationEdgeCases:
@@ -678,4 +668,4 @@ def test_all_trained_models_work(trained_models):
     for model_type, model in models.items():
         predictions, metrics = evaluate_model(model, X_test, y_test)
         assert len(predictions) == len(y_test)
-        assert 'accuracy' in metrics
+        assert "accuracy" in metrics

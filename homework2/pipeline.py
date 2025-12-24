@@ -1,14 +1,13 @@
+import logging
 from pathlib import Path
 from typing import Dict
 
-import logging
 import joblib
 
 from homework2.config import PipelineConfig, load_config
 from homework2.data_generation import generate_dataset, split_dataset
 from homework2.model_factory import create_model
 from homework2.train import evaluate_model, train_model
-
 
 logger = logging.getLogger("main")
 logging.basicConfig(level=logging.INFO)

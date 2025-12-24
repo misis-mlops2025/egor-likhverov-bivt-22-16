@@ -142,7 +142,7 @@ def setup_mlflow_for_pipeline():
     config = MLFlowConfig()
     artifact_path = config.setup_mlflow()
 
-    print(f"MLFlow configured with:")
+    print("MLFlow configured with:")
     print(f"  Tracking URI: {config.tracking_uri}")
     print(f"  S3 Endpoint: {config.s3_endpoint_url}")
     print(f"  Bucket: {config.bucket_name}")

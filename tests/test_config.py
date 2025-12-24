@@ -1,5 +1,5 @@
-import pytest
 from pydantic import ValidationError
+import pytest
 
 from homework2.config import DataConfig, ModelConfig, ModelType, PipelineConfig
 

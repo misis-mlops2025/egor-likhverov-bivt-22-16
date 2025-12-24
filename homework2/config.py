@@ -14,11 +14,15 @@ class ModelType(str, Enum):
 
 class DataConfig(BaseModel):
     """Configuration for dataset generation."""
-    
+
     n_samples: int = Field(default=1000, ge=100, description="Number of samples")
     n_features: int = Field(default=20, ge=2, description="Number of features")
-    n_informative: Optional[int] = Field(default=None, ge=1, description="Number of informative features")
-    n_redundant: Optional[int] = Field(default=None, ge=0, description="Number of redundant features")
+    n_informative: Optional[int] = Field(
+        default=None, ge=1, description="Number of informative features"
+    )
+    n_redundant: Optional[int] = Field(
+        default=None, ge=0, description="Number of redundant features"
+    )
     n_classes: int = Field(default=2, ge=2, description="Number of classes")
     random_state: Optional[int] = Field(default=42, description="Random state for reproducibility")
     test_size: float = Field(default=0.2, ge=0.1, le=0.5, description="Test set size")
@@ -35,26 +39,26 @@ class DataConfig(BaseModel):
         """Validate that n_informative and n_redundant constraints are met."""
         values = info.data
         n_features = values.get("n_features", 0)
-        
+
         if v > n_features:
             field = "n_informative" if info.field_name == "n_informative" else "n_redundant"
             raise ValueError(f"{field} must be <= n_features ({n_features})")
-            
+
         n_informative = values.get("n_informative", 0)
         n_redundant = values.get("n_redundant", 0)
-        
+
         if info.field_name == "n_redundant":
             n_informative = values.get("n_informative", 0)
         elif info.field_name == "n_informative":
             n_redundant = values.get("n_redundant", 0)
-            
+
         if n_informative + n_redundant > n_features:
             raise ValueError(
                 f"n_informative ({n_informative}) + n_redundant ({n_redundant}) "
                 f"must be <= n_features ({n_features})"
             )
         return v
-    
+
     @model_validator(mode="after")
     def validate_features_sum(self):
         """
@@ -74,7 +78,7 @@ class DataConfig(BaseModel):
         elif n_redundant is None:
             n_redundant = n_features - n_informative
         print(n_redundant, n_informative)
-        
+
         if n_informative + n_redundant != n_features:
             self.n_informative = n_features
             self.n_redundant = 0
@@ -85,7 +89,7 @@ class DataConfig(BaseModel):
         self.n_informative = n_informative
         self.n_redundant = n_redundant
         return self
-    
+
 
 class LogisticRegressionConfig(BaseModel):
     """Configuration for Logistic Regression."""

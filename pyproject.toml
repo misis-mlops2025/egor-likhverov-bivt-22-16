@@ -7,14 +7,41 @@ name = "homework4"
 version = "0.0.1"
 description = "Home work with datascience pipeline, DVC and Airflow"
 authors = [
-  { name = "egor" },
+  { name = "egor", email = "egor.likhverov@example.com" },
 ]
-
+maintainers = [
+  { name = "egor", email = "egor.likhverov@example.com" },
+]
 readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
+keywords = ["machine-learning", "data-science", "mlops", "dvc", "airflow", "mlflow"]
+
+[project.urls]
+Homepage = "https://github.com/misis-mlops2025/egor-likhverov-bivt-22-16"
+Documentation = "https://github.com/misis-mlops2025/egor-likhverov-bivt-22-16/docs"
+Repository = "https://github.com/misis-mlops2025/egor-likhverov-bivt-22-16.git"
+"Bug Tracker" = "https://github.com/misis-mlops2025/egor-likhverov-bivt-22-16/issues"
+Changelog = "https://github.com/misis-mlops2025/egor-likhverov-bivt-22-16/blob/main/CHANGELOG.md"
+
+# [project.scripts]
+# homework4-train = "homework4.train:main"
+# homework4-inference = "homework4.inference:main"
+# homework4-pipeline = "homework4.pipeline:main"
+
 dependencies = [
     "black",
     "flake8",

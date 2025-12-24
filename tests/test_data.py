@@ -1,6 +1,4 @@
 import numpy as np
-import pytest
-
 
 from homework2.config import DataConfig
 from homework2.data_generation import generate_dataset, split_dataset

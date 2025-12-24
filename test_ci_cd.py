@@ -6,12 +6,9 @@ This script tests various components of the CI/CD pipeline before
 committing to ensure everything works correctly.
 """
 
-import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
-import tempfile
 
 
 class CICDTester:
@@ -37,7 +34,7 @@ class CICDTester:
 
         self.test_results.append({"name": test_name, "passed": passed, "message": message})
 
-    def run_command(self, command: list, cwd: Path = None) -> tuple:
+    def run_command(self, command: list, cwd: Path | None = None) -> tuple:
         """Run a command and return (success, output)."""
         try:
             work_dir = cwd or self.project_root
@@ -106,7 +103,18 @@ class CICDTester:
         """Test linting with flake8."""
         print("\n🔍 Testing linting...")
 
-        success, output = self.run_command(["uv", "run", "flake8", ".", "--count"])
+        # Exclude .venv directory and other common directories
+        success, output = self.run_command(
+            [
+                "uv",
+                "run",
+                "flake8",
+                "--exclude=.venv,__pycache__,.git,.pytest_cache,dist,build",
+                "--count",
+                "--quiet",
+                ".",
+            ]
+        )
         self.log_test(
             "Flake8 Linting",
             success,
@@ -146,6 +154,12 @@ class CICDTester:
         docker_success, _ = self.run_command(["docker", "--version"])
         if not docker_success:
             self.log_test("Docker Build", False, "Docker not available")
+            return
+
+        # Check if we can access Docker daemon
+        docker_access_success, _ = self.run_command(["docker", "info"])
+        if not docker_access_success:
+            self.log_test("Docker Build", False, "Docker daemon not accessible (permission issue)")
             return
 
         # Test build
