@@ -1,0 +1,43 @@
+data:
+  n_samples: 1000
+  n_features: 20
+  n_informative: 15
+  n_redundant: 5
+  n_classes: 2
+  random_state: 42
+  test_size: 0.2
+
+model:
+  model_type: logistic_regression
+  logistic_regression:
+    max_iter: 1000
+    random_state: 42
+    solver: lbfgs
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+    random_state: 42
+    min_samples_split: 2
+  decision_tree:
+    max_depth: 5
+    random_state: 42
+    min_samples_split: 2
+
+dvc:
+  data_dir: data
+  raw_data_dir: data/raw
+  processed_data_dir: data/processed
+  external_data_dir: data/external
+  models_dir: models
+  metrics_dir: metrics
+  plots_dir: plots
+  storage_dir: data/storage
+
+airflow:
+  dags_folder: homework4/dags
+  inference_input_path: ./opt/data/new_data.csv
+  inference_output_dir: inference_results
+  training_schedule: "@daily"
+  inference_poke_interval: 30
+  inference_timeout: 86400
+  max_active_inference_runs: 1
